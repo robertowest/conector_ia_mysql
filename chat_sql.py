@@ -62,16 +62,22 @@ def validate_sql(sql: str):
 
 
 def main():
-
-    question = input("Pregunta: ")
-
     with DatabaseConnector() as db:
-
         schema = db.get_database_schema()
-
         schema_text = build_schema_text(schema)
 
-        prompt_sql = f"""
+    while True:
+        question = input("\nPregunta (o 'salir' para terminar): ")
+
+        if question.lower() in ("salir", "quit", "exit", "q"):
+            print("¡Hasta luego!")
+            break
+
+        if not question.strip():
+            continue
+
+        with DatabaseConnector() as db:
+            prompt_sql = f"""
 Eres un experto en MySQL.
 
 Este es el esquema de la base de datos:
@@ -90,24 +96,20 @@ Reglas:
 Pregunta:
 {question}
 """
+            sql = ask_ollama(prompt_sql)
+            sql = clean_sql(sql)
 
-        sql = ask_ollama(prompt_sql)
+            print("\nSQL generado:")
+            print(sql)
 
-        sql = clean_sql(sql)
+            validate_sql(sql)
+            db.execute_query(sql)
+            rows = db.fetch_all()
 
-        print("\nSQL generado:")
-        print(sql)
+            print("\nDatos:")
+            print(rows)
 
-        validate_sql(sql)
-
-        db.execute_query(sql)
-
-        rows = db.fetch_all()
-
-        print("\nDatos:")
-        print(rows)
-
-        prompt_response = f"""
+            prompt_response = f"""
 Pregunta del usuario:
 {question}
 
@@ -120,11 +122,12 @@ Resultado:
 Responde en español de forma clara.
 """
 
-        final_response = ask_ollama(prompt_response)
+            final_response = ask_ollama(prompt_response)
 
-        print("\nRespuesta:")
-        print(final_response)
+            print("\nRespuesta:")
+            print(final_response)
 
 
 if __name__ == "__main__":
     main()
+
