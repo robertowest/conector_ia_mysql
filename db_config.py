@@ -8,7 +8,7 @@ def load_config(config_path: str = None) -> dict:
         config_path = Path(__file__).parent / "config.json"
     
     if not os.path.exists(config_path):
-        raise FileNotFoundError(f"Config file not found: {config_path}")
+        raise FileNotFoundError(f"No existe archivo de configuración: {config_path}")
     
     with open(config_path, "r") as f:
         return json.load(f)
@@ -23,5 +23,5 @@ def validate_db_config(config: dict) -> bool:
     required_keys = ["host", "port", "user", "database"]
     for key in required_keys:
         if key not in config:
-            raise ValueError(f"Missing required config key: {key}")
+            raise ValueError(f"Falta la clave de configuración: {key}")
     return True
